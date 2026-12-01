@@ -1,5 +1,371 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><title>部署测试</title></head>
-<body style="font-family:sans-serif;padding:40px"><h1>抽油机页面部署中</h1></body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游梁式抽油机 · 三维结构与工作原理 | 机电一体化教学演示</title>
+<meta name="description" content="游梁式抽油机三维交互演示：零件拆解与组装、电机传动路径、井下抽油原理、结构设计原理。离线可用的教学网页。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b7674c'/%3E%3Cpath d='M10 44h44M18 44l14-20 14 20M32 24V12M22 12h20' stroke='%23f7f1e6' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ======================= 顶栏 ======================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M6 37h36" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M14 37 25 17l11 20" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M25 17V7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M17 7h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="25" cy="17" r="2.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <div class="brand__kicker">MECHATRONICS · 3D LAB</div>
+        <h1>游梁式抽油机</h1>
+      </div>
+      <span class="brand__rule" aria-hidden="true"></span>
+      <p class="brand__sub">三维拆装 · 传动路径 · 井下抽油原理</p>
+    </div>
+    <div class="topbar__actions">
+      <span class="offline-pill"><i></i>本地离线运行</span>
+      <button class="top-btn" id="helpBtn" type="button" aria-label="打开操作说明">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.4" stroke="currentColor" stroke-width="1.5"/><path d="M7.9 7.7a2.2 2.2 0 1 1 3.2 2c-.8.5-1.1 1-1.1 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.2" r=".9" fill="currentColor"/></svg>
+        <span>操作说明</span>
+      </button>
+      <button class="top-btn top-btn--icon" id="fullBtn" type="button" aria-label="全屏演示" title="全屏演示">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M7 3H3.8A.8.8 0 0 0 3 3.8V7M13 3h3.2a.8.8 0 0 1 .8.8V7M7 17H3.8a.8.8 0 0 1-.8-.8V13M13 17h3.2a.8.8 0 0 0 .8-.8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= 主工作区 ======================= -->
+  <main class="workspace">
+    <section class="stage" id="stage">
+      <canvas id="scene" aria-label="游梁式抽油机三维模型"></canvas>
+      <div class="stage__grid" aria-hidden="true"></div>
+      <div class="stage__vignette" aria-hidden="true"></div>
+
+      <div class="stage__top">
+        <div class="mode-card">
+          <span class="mode-card__label">当前视图</span>
+          <strong id="modeName">整机装配</strong>
+          <span id="modeHint">9 个部件 · 点击模型可聚焦</span>
+        </div>
+        <div class="stage-tools">
+          <button class="chip-btn is-on" id="labelsBtn" type="button" aria-pressed="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 5.5h8.4L17 10l-5.6 4.5H3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.2" fill="currentColor"/></svg>
+            <span>部件标注</span>
+          </button>
+          <button class="chip-btn is-on" id="spinBtn" type="button" aria-pressed="true">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.6v3.7h-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>自动环绕</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="annotations" id="annotations" aria-hidden="true"></div>
+
+      <div class="stage-hud" id="stepHud" hidden>
+        <div class="stage-hud__row">
+          <span class="stage-hud__tag" id="stepHudTag">拆解过程</span>
+          <span class="stage-hud__count" id="stepHudCount">01 / 09</span>
+        </div>
+        <strong id="stepHudName">井口与光杆</strong>
+        <div class="stage-hud__bar"><i id="stepHudBar"></i></div>
+      </div>
+
+      <div class="stage__bottom">
+        <div class="dock" role="toolbar" aria-label="三维演示控制">
+          <div class="dock__group">
+            <button class="dock-btn dock-btn--primary" id="explodeBtn" type="button" title="按顺序拆解整机（快捷键 E）">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 6.2 10 9.9l6.5-3.7L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m3.5 10 6.5 3.7 6.5-3.7M3.5 13.8 10 17.5l6.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <span>拆解演示</span>
+            </button>
+            <button class="dock-btn" id="assembleBtn" type="button" title="反向组装整机（快捷键 A）">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 6.2 10 9.9l6.5-3.7L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 10 10 13.7l6.5-3.7M3.5 13.8 10 17.5l6.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m14.6 3.3 1.7 1.7m0-1.7-1.7 1.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span>组装演示</span>
+            </button>
+          </div>
+          <span class="dock__sep" aria-hidden="true"></span>
+          <button class="dock-btn" id="chainBtn" type="button" title="电机传导路径（快捷键 T）">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3 10h3.2l1.8-4 2.4 8 2-5 1.4 2H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="10" r="1.4" fill="currentColor"/><circle cx="17" cy="11" r="1.4" fill="currentColor"/></svg>
+            <span>电机传导</span>
+          </button>
+          <button class="dock-btn" id="pumpBtn" type="button" title="井下抽油剖面（快捷键 U）">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5s5.2 5.8 5.2 9.4A5.2 5.2 0 0 1 10 17.5a5.2 5.2 0 0 1-5.2-5.6C4.8 8.3 10 2.5 10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.1 12.4a2 2 0 0 0 3.8.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <span>井下抽油</span>
+          </button>
+          <span class="dock__sep" aria-hidden="true"></span>
+          <button class="dock-btn dock-btn--icon" id="playBtn" type="button" aria-label="暂停动画" title="暂停 / 继续（空格）">
+            <svg class="ico-pause" viewBox="0 0 20 20" fill="none"><path d="M7 5v10M13 5v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="ico-play" viewBox="0 0 20 20" fill="none" hidden><path d="M7 4.8v10.4L15 10 7 4.8Z" fill="currentColor"/></svg>
+          </button>
+          <button class="dock-btn dock-btn--icon" id="resetBtn" type="button" aria-label="复位" title="复位全部视图（R）">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4.2 8.1A6.1 6.1 0 1 1 4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 3.8v4.5h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="view-help"><span>左键拖拽旋转</span><i></i><span>滚轮缩放</span><i></i><span>右键平移</span></div>
+      </div>
+
+      <div class="stage__stamp">教学演示模型<span>非工程比例</span></div>
+
+      <div class="loader" id="loader">
+        <div class="loader__mark">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M6 37h36" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14 37 25 17l11 20" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 17V7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 7h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="17" r="2.4" fill="currentColor"/></svg>
+        </div>
+        <div class="loader__text"><strong>正在装配三维模型</strong><span>BEAM PUMPING UNIT · 3D</span></div>
+        <div class="loader__line"><i></i></div>
+      </div>
+    </section>
+
+    <!-- ======================= 右侧原理面板 ======================= -->
+    <aside class="inspector" id="inspector">
+      <div class="tabs" role="tablist" aria-label="原理面板切换">
+        <button class="tab is-active" data-panel="structure" role="tab" aria-selected="true" type="button">结构原理</button>
+        <button class="tab" data-panel="chain" role="tab" aria-selected="false" type="button">传动链</button>
+        <button class="tab" data-panel="pump" role="tab" aria-selected="false" type="button">抽油原理</button>
+        <span class="tab-ink" aria-hidden="true"></span>
+      </div>
+
+      <div class="panel-scroll" id="panelScroll">
+        <!-- 结构原理 -->
+        <section class="panel is-active" id="panel-structure" role="tabpanel">
+          <div class="part-head">
+            <div class="part-head__no"><span id="partIndex">00</span><em>/09</em></div>
+            <div class="part-head__meta">
+              <span class="eyebrow" id="partEyebrow">OVERALL / 教学导览</span>
+              <h2 id="partName">整机概览 <span id="partEn">Beam Pumping Unit</span></h2>
+            </div>
+            <button class="round-btn" id="spinPartBtn" type="button" title="环绕查看当前部件" aria-label="环绕查看当前部件">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.6v3.7h-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <p class="lead" id="partLead"></p>
+
+          <div class="section-label"><span>结构设计原理</span><i></i><em>DESIGN LOGIC</em></div>
+          <div class="principle-list" id="principleList"></div>
+
+          <div class="section-label"><span>关键参数</span><i></i><em>REFERENCE</em></div>
+          <div class="spec-grid" id="specGrid"></div>
+
+          <div class="section-label"><span>部件索引</span><i></i><em>PARTS</em></div>
+          <div class="part-grid" id="partGrid"></div>
+          <p class="panel-note">点击部件名称或三维模型中的零件，可聚焦并查看原理。参数为教学参考值，不同机型存在差异。</p>
+        </section>
+
+        <!-- 传动链 -->
+        <section class="panel" id="panel-chain" role="tabpanel" hidden>
+          <div class="panel-intro">
+            <span class="eyebrow">POWER TRANSMISSION</span>
+            <h2>电机 → 井口</h2>
+            <p>动力沿刚性机件逐级传递：转速降低、扭矩增大，运动形式由连续旋转变为直线往复。</p>
+          </div>
+
+          <div class="dark-card">
+            <div class="dark-card__top">
+              <span>实时运动参数</span>
+              <span class="live-pill"><i></i>LIVE</span>
+            </div>
+            <div class="live-grid">
+              <div><span>曲柄转角</span><strong id="liveCrank">0°</strong></div>
+              <div><span>游梁摆角</span><strong id="liveBeam">0.0°</strong></div>
+              <div><span>光杆位移</span><strong id="liveStroke">0.00 m</strong></div>
+              <div><span>当前冲次</span><strong id="liveSpeed">9.0 min⁻¹</strong></div>
+            </div>
+            <div class="speed-row">
+              <label for="speedRange">冲次调节</label>
+              <input type="range" id="speedRange" min="5" max="15" step="1" value="9">
+              <output id="speedOut" for="speedRange">9 min⁻¹</output>
+            </div>
+          </div>
+
+          <div class="section-label"><span>功率流路径</span><i></i><em>8 STEPS</em></div>
+          <ol class="chain-list" id="chainList"></ol>
+
+          <div class="energy-card">
+            <div class="energy-card__label">能量转换链</div>
+            <p>电能 <b>→</b> 旋转机械能 <b>→</b> 低速大扭矩 <b>→</b> 往复摆动 <b>→</b> 直线往复 <b>→</b> 液体势能</p>
+          </div>
+          <p class="panel-note">三维场景中同步显示发光路径与流动粒子；点击上方任一步骤，可看它在结构中的位置。数值为教学示意，转速比已做可视化处理。</p>
+        </section>
+
+        <!-- 抽油原理 -->
+        <section class="panel" id="panel-pump" role="tabpanel" hidden>
+          <div class="panel-intro panel-intro--pump">
+            <div>
+              <span class="eyebrow">DOWNHOLE PUMPING</span>
+              <h2>井下抽油原理</h2>
+              <p>抽油泵由泵筒、柱塞、游动阀和固定阀组成。柱塞每上下往复一次，完成“进油—排油”一个工作循环。</p>
+            </div>
+            <div class="stroke-state" id="strokeState"><em>当前冲程</em><strong id="strokeStateName">上冲程</strong></div>
+          </div>
+
+          <div class="pump-card">
+            <svg id="pumpSvg" viewBox="0 0 340 250" role="img" aria-label="抽油泵工作原理示意图">
+              <defs>
+                <linearGradient id="oilGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stop-color="#b86a34" stop-opacity=".85"/>
+                  <stop offset="1" stop-color="#d9a54b" stop-opacity=".6"/>
+                </linearGradient>
+                <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#a9aeac"/>
+                  <stop offset="1" stop-color="#6d7474"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="338" height="248" rx="16" fill="#f6f0e4"/>
+              <g opacity=".5" stroke="#c9bfad" stroke-width=".8">
+                <path d="M0 62h340M0 196h340"/>
+                <path d="M34 0v250M306 0v250"/>
+              </g>
+              <text x="24" y="24" fill="#8b8274" font-size="9" letter-spacing="1.6">WELLBORE SECTION</text>
+              <text x="24" y="48" fill="#5a544a" font-size="10">井口装置</text>
+              <rect x="138" y="30" width="64" height="14" rx="3" fill="#34383a"/>
+              <rect x="152" y="44" width="36" height="10" rx="2" fill="#575c5e"/>
+              <line x1="170" y1="10" x2="170" y2="64" stroke="url(#steelGrad)" stroke-width="4" stroke-linecap="round"/>
+              <line x1="170" y1="64" x2="170" y2="138" stroke="url(#steelGrad)" stroke-width="5" stroke-linecap="round" class="rod-line"/>
+              <path d="M130 64v88M210 64v88" stroke="#6b7273" stroke-width="2" opacity=".8"/>
+              <path d="M130 64v88M210 64v88" stroke="#c8b691" stroke-width="4" opacity=".18"/>
+              <rect id="oilColumn" x="132" y="74" width="76" height="70" rx="2" fill="url(#oilGrad)"/>
+              <g id="plungerGroup">
+                <rect x="138" y="140" width="64" height="16" rx="3" fill="#7a8182" stroke="#4d5354" stroke-width="1"/>
+                <rect x="150" y="143" width="40" height="10" rx="2" fill="#9ba1a1"/>
+                <circle id="travelBall" cx="170" cy="148" r="4.5" fill="#e3d6b8" stroke="#8d826c" stroke-width="1"/>
+              </g>
+              <path d="M124 156h92v10h-92z" fill="#9a7b4f" opacity=".22"/>
+              <path d="M132 156v54M208 156v54" stroke="#6b7273" stroke-width="2"/>
+              <rect x="132" y="198" width="76" height="26" rx="4" fill="#d8c69c" opacity=".3"/>
+              <rect x="160" y="198" width="20" height="9" rx="2" fill="#5d6263"/>
+              <circle id="standBall" cx="170" cy="203" r="4.5" fill="#e3d6b8" stroke="#8d826c" stroke-width="1"/>
+              <path d="M170 164v28" stroke="#6f7778" stroke-width="2" opacity=".7"/>
+              <path d="M118 224h104" stroke="#6b7273" stroke-width="2"/>
+              <path d="M124 224v14M216 224v14" stroke="#6b7273" stroke-width="1.5"/>
+              <text x="244" y="74" fill="#8b8274" font-size="9">抽油杆</text>
+              <text x="244" y="120" fill="#8b8274" font-size="9">油管</text>
+              <text x="244" y="144" fill="#8b8274" font-size="9">柱塞</text>
+              <text x="244" y="195" fill="#8b8274" font-size="9">固定阀</text>
+              <text x="244" y="236" fill="#8b8274" font-size="9">油层</text>
+              <g id="flowArrows" fill="#c38a3f" opacity=".9">
+                <path d="M222 108l6-5v10z"/>
+                <path d="M222 128l6-5v10z"/>
+                <path d="M222 148l6-5v10z"/>
+              </g>
+              <g id="strokeArrow" opacity=".65">
+                <path d="M86 130v36" stroke="#b7674c" stroke-width="1.6"/>
+                <path d="m86 166-5-8h10z" fill="#b7674c"/>
+              </g>
+              <circle cx="170" cy="73" r="16" fill="none" stroke="#d7c9b0" stroke-dasharray="2 4"/>
+              <text x="170" y="77" fill="#8b8274" font-size="9" text-anchor="middle">液柱</text>
+            </svg>
+            <div class="valve-row">
+              <div class="valve-chip" id="travValve"><span>游动阀</span><strong>关闭</strong></div>
+              <div class="valve-chip" id="standValve"><span>固定阀</span><strong>打开</strong></div>
+            </div>
+          </div>
+
+          <div class="section-label"><span>一个冲程循环</span><i></i><em>STROKE CYCLE</em></div>
+          <div class="stroke-cards">
+            <article class="stroke-card is-up">
+              <div class="stroke-card__head"><span>上冲程</span><em>UPSTROKE</em></div>
+              <p>抽油杆带动柱塞上行，游动阀在液柱压力下关闭，泵内压力降低，固定阀打开，井内液体进入泵筒；柱塞上方液体被举向井口。</p>
+            </article>
+            <article class="stroke-card">
+              <div class="stroke-card__head"><span>下冲程</span><em>DOWNSTROKE</em></div>
+              <p>柱塞下行，泵内压力升高，固定阀关闭，游动阀打开，泵筒内液体进入柱塞上方，为下一次上冲程排油做准备。</p>
+            </article>
+          </div>
+
+          <div class="section-label"><span>抽油泵设计要点</span><i></i><em>DESIGN NOTES</em></div>
+          <div class="principle-list compact" id="pumpPrincipleList"></div>
+
+          <div class="formula-card">
+            <span>理论排量（教学参考）</span>
+            <strong>Q<sub>理</sub> = 1440 · A · S · n</strong>
+            <p>Q理：m³/d；A：泵筒截面积 m²；S：冲程 m；n：冲次 min⁻¹。实际排量需考虑泵效 η。</p>
+          </div>
+          <p class="panel-note">三维剖面中井下深度与部件尺寸已放大处理，仅用于原理演示，不代表实际井身结构。</p>
+        </section>
+      </div>
+
+      <footer class="inspector__foot">
+        <span>图号 <b>CYJ-01</b> · 教学演示</span>
+        <span class="foot-note">MECHATRONICS · 3D</span>
+      </footer>
+    </aside>
+  </main>
+</div>
+
+<!-- ======================= 操作说明弹窗 ======================= -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal__backdrop" data-close="help"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal__head">
+      <div>
+        <span class="eyebrow">OPERATION GUIDE</span>
+        <h2 id="helpTitle">操作说明与教学建议</h2>
+      </div>
+      <button class="round-btn" id="helpClose" type="button" aria-label="关闭操作说明">
+        <svg viewBox="0 0 20 20" fill="none"><path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <div class="guide-grid">
+        <div class="guide-block">
+          <h3>三维视图</h3>
+          <ul>
+            <li><b>左键拖拽</b>：绕模型旋转</li>
+            <li><b>滚轮</b>：缩放视图</li>
+            <li><b>右键拖拽</b>：平移视点</li>
+            <li><b>点击模型</b>：聚焦零件并联动右侧原理</li>
+            <li><b>双击空白</b>：回到整机视图</li>
+          </ul>
+        </div>
+        <div class="guide-block">
+          <h3>演示模式</h3>
+          <ul>
+            <li><b>拆解 / 组装</b>：九大部件顺序分解、反向装配</li>
+            <li><b>电机传导</b>：显示电机到井口的功率流路径</li>
+            <li><b>井下抽油</b>：打开井筒剖面，观察泵阀动作</li>
+            <li><b>自动环绕</b>：缓慢环绕当前视角</li>
+            <li><b>暂停</b>：暂停机械运动与拆装过程</li>
+          </ul>
+        </div>
+        <div class="guide-block">
+          <h3>快捷键</h3>
+          <ul class="keys">
+            <li><kbd>E</kbd> 拆解　<kbd>A</kbd> 组装</li>
+            <li><kbd>T</kbd> 传动　<kbd>U</kbd> 井下</li>
+            <li><kbd>空格</kbd> 暂停 / 继续</li>
+            <li><kbd>L</kbd> 部件标注　<kbd>R</kbd> 复位</li>
+            <li><kbd>Esc</kbd> 关闭弹窗 / 返回整机</li>
+          </ul>
+        </div>
+        <div class="guide-block guide-block--wide">
+          <h3>教学建议 · 建议讲解顺序</h3>
+          <ol class="teach-flow">
+            <li><b>认结构</b>：在“结构原理”中逐个点击九大部件，观察其在整机中的位置。</li>
+            <li><b>看拆装</b>：播放拆解演示，暂停后按零件讲解装配关系与载荷路径。</li>
+            <li><b>追动力</b>：切换到“传动链”，沿功率流解释旋转运动如何变为往复运动。</li>
+            <li><b>讲抽油</b>：进入“井下抽油”，结合冲程状态与阀件开闭，讲解进油、排油循环。</li>
+          </ol>
+        </div>
+      </div>
+      <p class="modal__note">本页面使用 Three.js 构建，全部资源保存在本地文件夹内，无需联网。模型为教学示意，尺寸与实机并非工程比例，技术参数仅供课堂参考。</p>
+    </div>
+    <div class="modal__foot">
+      <span>适用课程：机电一体化技术 · 机械基础 · 石油机械概论</span>
+      <button class="mini-btn" id="helpOk" type="button">开始演示</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>
