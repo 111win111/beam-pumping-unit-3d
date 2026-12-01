@@ -123,11 +123,21 @@
 | GitHub 源码仓库 | https://github.com/111win111/beam-pumping-unit-3d |
 | 备用临时镜像 | https://brewpage.app/public/1z7AKwAbAo（至 2026-12-31） |
 
-> 在线演示页部署在 GitHub Pages 上，地址由 GitHub 官方提供，不需要自己的服务器。页面首次打开会下载约 1 MB 的压缩分片，局域网/校园网一般 1–3 秒；若浏览器安全软件严格限制脚本，请使用较新的 Edge / Chrome / Safari。
+> 主地址由 GitHub Pages 直接托管完整项目，首次打开会加载约 1.2 MB 资源（Three.js 已放在 `vendor/`），无需分片；短地址是同一页面的引导版，首次打开会额外下载约 1 MB 压缩分片。若浏览器安全软件严格限制脚本，请使用较新的 Edge / Chrome / Safari。
 
 ### 2. 部署结构
 
-GitHub Pages 对单个 HTML 文件有大小和渲染限制，因此在线版采用“引导页 + 分片”方案：
+主地址（项目 Pages）直接托管源码，结构清晰：
+
+```text
+beam-pumping-unit-3d/
+├─ index.html
+├─ css/styles.css
+├─ js/app.js
+└─ vendor/three.min.js
+```
+
+短地址（用户站点根目录 `111win111.github.io`）为兼容单文件离线版，采用“引导页 + 分片”：
 
 ```text
 111win111.github.io/
@@ -137,7 +147,7 @@ GitHub Pages 对单个 HTML 文件有大小和渲染限制，因此在线版采�
    └─ p15.b64
 ```
 
-引导页在浏览器中按顺序读取分片，用浏览器原生 `DecompressionStream('gzip')` 解压，再把完整的单文件教学页写入文档。原页面（约 850 KiB）的全部 CSS、JS、Three.js 和模型代码都已内联，因此没有额外 CDN 依赖。
+引导页在浏览器中按顺序读取分片，用浏览器原生 `DecompressionStream('gzip')` 解压，再把完整的单文件教学页写入文档；分片全部内联，因此没有额外 CDN 依赖。
 
 - 本地离线版仍是 `index.html` + `css/` + `js/` + `vendor/`，不需要网络。
 - 在线版与离线版内容一致；更新在线版时，重新生成 `.deploy/page.html.gz.b64` 并上传分片即可。
