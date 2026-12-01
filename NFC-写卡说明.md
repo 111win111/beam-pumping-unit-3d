@@ -3,7 +3,7 @@
 ## 一、要写入的网址
 
 ```text
-https://111win111.github.io/
+https://111win111.github.io/beam-pumping-unit-3d/
 ```
 
 - 在线演示已部署到 GitHub Pages，二维码见 `nfc-qr.png`。
@@ -25,7 +25,7 @@ https://111win111.github.io/
 
 1. 安装 **NFC Tools**（Google Play 或国内应用商店，wakdev 出品）或 NXP **NFC TagWriter**。
 2. 打开手机 NFC 开关。
-3. 在 NFC Tools 中选 **写 → 添加记录 → URL / URI**，填入 `https://111win111.github.io/`。
+3. 在 NFC Tools 中选 **写 → 添加记录 → URL / URI**，填入 `https://111win111.github.io/beam-pumping-unit-3d/`。
 4. 点“写”，把手机 NFC 感应区贴近标签，保持 1–2 秒，听到提示即完成。
 5. 用“读”功能再碰一次，确认读到该网址。
 6. 用手机浏览器打开读到的网址，确认三维页面能正常加载。
@@ -53,7 +53,7 @@ https://111win111.github.io/
 检查手机 NFC 开关、标签是否为 NDEF 格式、手机感应位置（通常在背部上半部）；iPhone 需靠近顶部。
 
 **能读到网址但打不开？**  
-先在手机浏览器里手动输入 `https://111win111.github.io/` 测试。GitHub Pages 在中国大陆的访问质量受网络环境影响；若目标教室网络无法访问，请改用学校服务器/国内对象存储，并把新网址写入标签。
+先在手机浏览器里手动输入 `https://111win111.github.io/beam-pumping-unit-3d/` 测试。GitHub Pages 在中国大陆的访问质量受网络环境影响；若目标教室网络无法访问，请改用学校服务器/国内对象存储，并把新网址写入标签。
 
 **换网址后怎么办？**  
 重新写卡；NFC 标签保存的是旧网址，不能自动跳转到新地址。
@@ -63,7 +63,8 @@ https://111win111.github.io/
 
 ## 七、维护入口
 
-- 在线页面：<https://111win111.github.io/>
+- 在线页面：<https://111win111.github.io/beam-pumping-unit-3d/>
 - GitHub 源码仓库：<https://github.com/111win111/beam-pumping-unit-3d>
 - 页面使用说明：`README.md`
 - 二维码文件：`nfc-qr.png`
+- 短地址（同一页面，备用）：<https://111win111.github.io/>
