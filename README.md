@@ -118,7 +118,8 @@
 
 | 用途 | 地址 |
 | --- | --- |
-| 在线演示（推荐，NFC 写入此地址） | https://111win111.github.io/ |
+| 在线演示（推荐，NFC 写入此地址） | https://111win111.github.io/beam-pumping-unit-3d/ |
+| 短地址（同一页面，备用） | https://111win111.github.io/ |
 | GitHub 源码仓库 | https://github.com/111win111/beam-pumping-unit-3d |
 | 备用临时镜像 | https://brewpage.app/public/1z7AKwAbAo（至 2026-12-31） |
 
@@ -144,7 +145,7 @@ GitHub Pages 对单个 HTML 文件有大小和渲染限制，因此在线版采�
 
 ### 3. NFC 写入
 
-NFC 标签只能保存网址，不能保存 850 KB 的网页本身。请把 **https://111win111.github.io/** 写入标签；详细写卡步骤、标签容量建议和测试方法见 `NFC-写卡说明.md`。
+NFC 标签只能保存网址，不能保存 850 KB 的网页本身。请把 **https://111win111.github.io/beam-pumping-unit-3d/** 写入标签；详细写卡步骤、标签容量建议和测试方法见 `NFC-写卡说明.md`。
 
 ### 4. 长期维护说明
 
